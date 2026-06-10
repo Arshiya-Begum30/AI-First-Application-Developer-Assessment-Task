@@ -1,0 +1,102 @@
+========================================================================
+AI-First Application Developer Assessment Task: Prompts & Corrections Log
+========================================================================
+
+Project: Nexus - Expertise & Institutional Knowledge Discovery Platform
+Language Stack: Pure PHP 8.2 backend, JSON file-based database engine, Vanilla CSS & Vanilla Javascript.
+
+---
+PROMPT 1: CORE DATA LAYER & AUTH INITIALIZATION
+---
+Prompt:
+"We need to build a knowledge sharing platform called 'Nexus' in PHP for a multi-branch service organization.
+First, write a database helper class `db.php` that implements a file-based JSON storage ('data/db.json').
+Ensure it has robust file locking (flock) to avoid data corruption, and initializes the database with seeded mock data.
+The seeded data must represent multiple branches (New York, London, Tokyo, Mumbai, Paris), departments (Operations, Engineering, Customer Success, HR, Sales), and users (some of whom are designated as SMEs with expertise lists and contribution scores).
+Also, write `auth.php` to simulate user login sessions, enabling us to easily toggle between a normal employee and an HR Admin role in the UI for test purposes."
+
+AI Response Summary:
+Created `db.php` containing `db_read()`, `db_write()`, and `db_initialize()`. The initialization seeds a comprehensive database including 6 mock employees with badges catalog, 4 initial playbook drafts, 2 active Q&A forum threads (one resolved, one open), 2 active mentorship requests (one pending, one accepted), and recent notifications.
+Created `auth.php` using standard PHP `session_start()` to set the session user ID, defaulting to Marcus Vance (SME, Operations) when first initialized, and supporting role-swapping.
+
+---
+CORRECTION 1: HANDLING PDO EXCEPTION IN ENVIRONMENTS LACKING SQLITE
+---
+Observation:
+The initial scaffold was going to use SQLite via PHP PDO. However, when we ran the CLI check `PDO::getAvailableDrivers()`, it returned an empty array `[]`. This indicates the local environment CLI is not loaded with database extensions (no `pdo_sqlite` or `pdo_mysql` enabled in standard CLI configuration).
+
+Prompt:
+"To guarantee 100% portability, we must completely avoid PDO database operations since the target test server might not have MySQL configured or SQLite extension compiled. Re-write the database engine to use pure PHP file systems with json file storage. Make sure it uses `flock()` with LOCK_EX for writing and LOCK_SH for reading to remain thread-safe and robust."
+
+Output Correction:
+The code in `db.php` was rewritten to utilize the `data/db.json` database store using standard PHP file operations with shared read locks and exclusive write locks. This eliminates all dependencies on external database engines or drivers.
+
+---
+PROMPT 2: UNIFIED REST API CONTROLLER
+---
+Prompt:
+"Write a unified API endpoint `api.php` that routes requests for all platform functions. The endpoints must support:
+- Fetching full state (`get_state`)
+- Role-switching (`switch_user`)
+- Creating a new playbook (`create_post`) which goes into moderation unless the creator is an Admin
+- Toggling upvotes on playbooks (`vote_post`), awarding +10 points to the author on vote and deducting on unvote
+- Asking community questions (`ask_question`)
+- Answering questions (`answer_question`)
+- Accepting answers (`accept_answer`) which resolves the thread, rewards the solver with +50 points and awards the 'Problem Solver' badge
+- Requesting mentorship (`request_mentorship`) and accepting/declining requests (`update_mentorship`) which awards +30 points to the expert
+- Admin moderation approvals (`admin_moderate`), promotions of users to SMEs (`admin_assign_sme`), and distribution of custom badges (`admin_award_badge` giving +100 bonus points).
+Ensure all inputs are decoded correctly from JSON body or POST variables and outputs are returned in JSON formats."
+
+AI Response Summary:
+Created `api.php` implementing a switch-routing framework that performs all state modifications. It automatically tracks points, awards badges, creates notifications, and updates the database file atomically.
+
+---
+PROMPT 3: THE TEMPLATE SHELL
+---
+Prompt:
+"Create `index.php` which will load the Google Fonts ('Outfit' and 'Inter') and render the page framework.
+It must feature:
+- A responsive layout with a fixed header and left navigation sidebar.
+- A global search input in the header.
+- A role tester dropdown select in the header to instantly switch between mock accounts.
+- Section links in the sidebar divided into 'Employee Portal' and 'HR Command Centre' (which should only show if the current user is an Admin).
+- Container divs representing all the screens (Dashboard Feed, Playbooks, Q&As, Expert Directory, Profiles, Admin Analytics, Moderation Queue, SME Promotor, Badge Rewarder, Knowledge Gaps) so Javascript can swap their contents dynamically without full page reloads."
+
+AI Response Summary:
+Created `index.php` which incorporates the layout grid, header actions (including a notifications dropdown bell with live badges), sidebar navigation panels, and modal/toast overlay containers.
+
+---
+PROMPT 4: FRONTEND LOGIC & DYNAMIC RENDERER
+---
+Prompt:
+"Write the frontend script `assets/app.js` using vanilla Javascript.
+Implement:
+1. Panel switching (routing) via navigation click handlers.
+2. An API fetching wrapper.
+3. Rendering of the Dashboard Feed showing metrics, recent approved playbooks, open questions, and a gamified contributor leaderboard.
+4. Rendering of the Playbook Library with category tabs and tags filtering.
+5. Rendering of the Q&A boards with collapsible answer boxes, an inline answer form, and accept-answer controls.
+6. Rendering of the Expert Directory where users can search by branch, department, or expertise and click 'Request Help' to open a mentorship request modal form.
+7. Rendering of the profile screen displaying badges, points, and lists of sent/received mentorship inquiries.
+8. Rendering of the Admin Analytics screen, including custom interactive SVG vector charts representing Branch Contribution Points and SME Department Representation.
+9. Rendering of Moderation approvals, SME promotions, Badge distributions, and a Knowledge Gap analyser listing unanswered questions and thin SME department coverages."
+
+AI Response Summary:
+Created `assets/app.js` which manages the entire frontend lifecycle, handles AJAX requests, formats HTML dynamic components, binds event listeners, manages input sanitization, and implements CSS animations.
+
+---
+PROMPT 5: PREMIUM AESTHETICS & VANILLA CSS
+---
+Prompt:
+"Create a gorgeous stylesheet `assets/style.css` in vanilla CSS.
+Establish a state-of-the-art tech aesthetic using:
+- A linear-gradient dark space background (rich deep purples, indigos, slates).
+- Glassmorphic panels using `backdrop-filter: blur(12px)` and subtle transparent borders.
+- Radiant neon highlight colors (Deep Violet and Electric Cyan/Teal).
+- Hover scaling and shadow glows on widgets.
+- Clean scrollbars, responsive grids, sleek buttons, toast messages, and transitions.
+- A glowing notification bell badge, online status pulse waves, and styled data tables."
+
+AI Response Summary:
+Created `assets/style.css` compiling the complete visual guidelines, typography rules, layout flexbox systems, keyframe animations (pulse, modalScaleUp, slideInRight, fadeIn), and status color tokens.
+========================================================================
